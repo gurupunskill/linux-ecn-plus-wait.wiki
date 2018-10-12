@@ -1,6 +1,3 @@
-# Introduction
-
-# Kurose-Ross Transport Layer Notes
 ## Reliable Data Transfer in TCP
  * RDT Service over IP's unreliable service.
  * RDT in TCP Ensures that the data stream read out by a process form its' receive buffer is **uncorrupted, without gaps, withour duplication, and in order**.
