@@ -2,7 +2,7 @@
 
 Network congestion occurs when senders overflows the network with too many packets. Degraded quality of service (QoS) is a result of the improper handling of network traffic. Symptoms of congestion: excess packet delay, packet loss and retransmission. Congestion can be caused due to multiple reasons such as low link bandwidth, greedy network apps or poorly design and configured network infrastructure. greedy network apps such as video streaming or file sharing lack tcp flow/congestion control mechanism and can contribute to congestion. 
 
-# Congestion Control 
+## Congestion Control 
 
 TCP resorts to packet drops to indicate congestion in the network. The main function of TCP is to control the reliable transfer of data from sender to receiver. 
 
