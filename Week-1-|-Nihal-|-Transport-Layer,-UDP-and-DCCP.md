@@ -8,16 +8,17 @@
  * The process of obtaining segments from network layer and passing it onto the application via its socket is called demultiplexing.
  * Each socket has a unique ID called a **port number**.
  * 0-1024 are well known port numbers which were decided in **RFC 1700**. Eg: HTTPs is 443
+ * UDP is connectionless and hence the socket is a two tuple while TCP is connection oriented and the socket is four tupled.
+
   
   The following is a **wireshark snippet** of a brief session where a github tab was momentiarily opened.  
   1. Three way handshake can be seen along with session termination.
   2. HTTPs has a port number of 443.
   3. TCP header fields can been below, with fields such as ACK number, SEQ number, window size etc.  
 
-  ![Snippet1](https://drive.google.com/file/d/13Au_x0-6g5xjiGpiv--S6g6xue64j3Gq/view?usp=sharing)
+  [[images/Wireshark1.png]]
 
- * UDP is connectionless and hence the socket is a two tuple while TCP is connection oriented and the socket is four tupled.
-
+ 
 ## UDP Basics  
  * It is a **connectionless** protocol, no handshake involved and was defined in RFC 768.
  * Adds almost nothing to IP other than a bit of error checking and IPC.
@@ -30,7 +31,7 @@
   3. Length
   4. Checksum
 
-  ![Snippet2](https://drive.google.com/file/d/1UV0PAkGaS8me--qz6czJl3peZHX47xup/view?usp=sharing)
+  [[images/Wire_Shark2.png]]
 
 ## UDP Variations  
   There are various other protocols which add on features of reliability and congestion control to this light weight UDP protocol getting the benefits of high-capacity throughput, minimal overhead, and the highest possible "goodput".  
