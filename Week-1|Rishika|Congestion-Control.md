@@ -25,3 +25,5 @@ AQM mechanism detects congestion before an overflow/drop occurs. Therefore this 
 * AQM allows routers to use congestion experienced (CE) as codepoint in the packet header that is used to indicate congestion instead of packet drops. 
 
 * AQM allows reduces the impact of loss on latency-sensitive flows. 
+
+AQM used Random Early Detection(RED) to detect congestions which is being deployed in RFC 2309. AQM has different mechanisms to detect congestion, however without ECN, AQM uses packet drop as an indication. 
