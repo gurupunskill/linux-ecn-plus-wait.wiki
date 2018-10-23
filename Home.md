@@ -7,7 +7,7 @@ Weekly updates of progress would be posted here. Every weekly update would hold 
  * Forked and initialized repository
  * Transport layer basics, UDP and DCCP ([link](https://github.com/gurupunskill/linux-ecn-plus-wait/wiki/Week-1-%7C-Nihal-%7C-Transport-Layer,-UDP-and-DCCP)).
  * TCP RDT and Flow control ([link](https://github.com/gurupunskill/linux-ecn-plus-wait/wiki/Week-1-%7C-Guru-%7C-TCP-RDT-and-Flow-Control)).
- * TCP Congestion Control Basics ([link]()).
+ * Congestion Control Basics ([link](https://github.com/gurupunskill/linux-ecn-plus-wait/wiki/Week-1%7CRishika%7CCongestion-Control)).
  * Explored Linux TCP implementations (Structures. Header files.)
 ### October 18th - October 25th, 2018
  * ECN and where it fits in.
