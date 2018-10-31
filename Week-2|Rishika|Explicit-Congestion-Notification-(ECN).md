@@ -7,4 +7,5 @@ As defined in RFC 3168, ECN is an extension to the TCP packet. It allows end to 
 * There is a 2 bit ECN field in the IP header; So the four code points are 00,01,10,11. 
 * The data sender sets the code points 01 (ECT 0) & 10 (ECT 1) to indicate that the end-points are ECN enabled; These code points are also known as ECN-Capable Transport (ECT).  
 * Sender can use either 01 or 10 to indicate ECT. These codes are mainly used to verify the the CE code will not be erased. 
-![](http://www.inacon.de/ph/data/images/F_126_OSOS_IPv4_Header_002_005.jpg)
+
+![](https://patentimages.storage.googleapis.com/27/3c/87/407f3c6ee4b8f9/US20150029887A1-20150129-D00000.png)
