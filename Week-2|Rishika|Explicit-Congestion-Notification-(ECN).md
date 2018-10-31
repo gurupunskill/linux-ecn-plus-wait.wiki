@@ -9,3 +9,6 @@ As defined in RFC 3168, ECN is an extension to the TCP packet. It allows end to 
 * Sender can use either 01 or 10 to indicate ECT. These codes are mainly used to verify the the CE code will not be erased. 
 
 ![](https://patentimages.storage.googleapis.com/27/3c/87/407f3c6ee4b8f9/US20150029887A1-20150129-D00000.png)
+
+* The not-ETC code point 00 indicates that the packet is not using ECN 
+* The CE code point 11 is used to indicate congestion; set by the router. 
