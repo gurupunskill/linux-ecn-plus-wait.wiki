@@ -25,4 +25,5 @@ Congestion control and TCP congestion control was learnt from Kurros and Rouss, 
 
 The FSM of Reno is given below.  
 
+![Snippet]()
 
