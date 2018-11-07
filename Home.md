@@ -10,6 +10,6 @@ Weekly updates of progress would be posted here. Every weekly update would hold 
 ### October 18th - October 25th, 2018
  * Congestion Control Basics and TCP Implementation ([link-1](https://github.com/gurupunskill/linux-ecn-plus-wait/wiki/Week-1%7C-Rishika-%7C-Congestion-Control-and-AQM)[, link-2](https://github.com/gurupunskill/linux-ecn-plus-wait/wiki/Week-2-%7C-Nihal-%7C-Congestion-Control-Basic-and-TCP-Implementation)).
  * ECN Basics ([link](https://github.com/gurupunskill/linux-ecn-plus-wait/wiki/Week-2%7CRishika%7CExplicit-Congestion-Notification-(ECN)))
-## October 25th - November 1st, 2018
+### October 25th - November 1st, 2018
  * Where does ECN fit in?
  * Explored Linux TCP implementations (Structures. Header files.)
