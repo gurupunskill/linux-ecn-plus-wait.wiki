@@ -12,7 +12,16 @@ For TCP, ECN requires three new pieces of functionality:
 
  * Negotiation between the endpoints during connection setup to determine if they are both ECN-capable.
  * An ECN-Echo (ECE) flag in the TCP header so that the data receiver can inform the data sender when a CE packet has been received.
- * And a Congestion Window Reduced (CWR) flag in the TCP header so that the data sender can inform the data receiver that the congestion window has been reduced.
+ * And a Congestion Window Reduced (CWR) flag in the TCP header so that the data sender can inform the data receiver that the congestion window has been reduced.  
+
+In the TCP header buts 4-7 are reserved. In this bit 8 is being used for CWR flag (to notify reciever that ECE flag has been seen and congestion has been taken care of) and the bit 9 is used for the ECE flag (it is first set in the TCP ACK packet to notify the sender that the network is congested, which is known by the CE flag being set in the IP header).  
+[[image/ecn2.png]] 
+
+For a TCP connection, a typical sequence of events in an ECN-based reaction to congestion is as shown (screenshot from RFC 3168 as it is well written)  
+[[image/ecn3.png]]
+
+
+
 
 
 
