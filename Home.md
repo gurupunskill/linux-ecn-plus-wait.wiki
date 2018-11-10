@@ -12,4 +12,9 @@ Weekly updates of progress would be posted here. Every weekly update would hold 
  * ECN Basics ([link](https://github.com/gurupunskill/linux-ecn-plus-wait/wiki/Week-2%7CRishika%7CExplicit-Congestion-Notification-(ECN)))
 ### October 25th - November 1st, 2018
  * Where does ECN fit in?
- * Explored Linux TCP implementations (Structures. Header files.)
+ * Explored Linux TCP implementation (Structures. Header files.)
+### November 4th - November 11th, 2018
+ * Linux Implementation of ECN - [here](https://github.com/gurupunskill/linux-ecn-plus-wait/wiki/Week-4-%7C-ECN-Implementation-in-Linux)
+ * Understanding ECN+
+ * ECN+ Implementation [TODO]
+ * Compilation and Testing [TODO]
