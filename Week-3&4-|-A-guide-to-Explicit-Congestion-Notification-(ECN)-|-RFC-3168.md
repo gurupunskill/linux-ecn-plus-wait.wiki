@@ -109,7 +109,7 @@ A receiver will respond to incoming data packets that have the CE codepoint set 
 ## Advantages
 RFC 5562 summarizes the advantages really well.
 ```
-The use of ECN allows TCP to react to
+   The use of ECN allows TCP to react to
    congestion while avoiding unnecessary retransmission timeouts.  Thus,
    using ECN has several benefits:
 
