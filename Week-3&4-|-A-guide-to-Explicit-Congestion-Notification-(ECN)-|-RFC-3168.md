@@ -78,10 +78,6 @@ A receiver will respond to incoming data packets that have the CE codepoint set 
  * The hosts are NOT ALLOWED to set the ECT codepoints in IP during initialisation. 
  * The RFC also mandates that the hosts not react to the ECE flag more than once per window of data. ie. TCP should reduce the congestion window only once per RTT.
  * Hosts MUST NOT set ECT codepoints in the IP header for retransmitted packets. Hosts must also ignore the ECN TCP fields of the incoming data packets that are outside the receiver's current window. 
-> Why not set ECT for the SYN and SYN-ACK packets as well?  
-> 1. This gives more information to a malicious intermediate router. It can use this information to reinforce a flooding attack by setting the ECE bits in its packets.  
-> 2. There is no assurance that the other end or any of the intermediaries are ECN-enabled. So expecting a ECN response is futile.  
->  
 > Why should retransmitted packet not have the ECT bit enabled?
 > 1. If the TCP sender were to set an ECT codepoint on a retransmitted packet, then if an unnecessarily-retransmitted packet was later dropped in the network, the end nodes would never receive the indication of congestion from the router setting the CE codepoint. Thus, setting an ECT codepoint on retransmitted data packets is not consistent with the robust delivery of the congestion indication even for packets that are later dropped in the network.  
 > 2. In addition, an attacker capable of spoofing the IP source address of the TCP sender could send data packets with arbitrary sequence numbers, with the CE codepoint set in the IP header.  On receiving this spoofed data packet, the TCP data receiver would determine that the data does not lie in the current receive window, and return a duplicate acknowledgement.  
