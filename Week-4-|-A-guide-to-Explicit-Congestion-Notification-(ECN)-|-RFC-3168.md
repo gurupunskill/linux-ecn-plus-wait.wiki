@@ -25,7 +25,7 @@ ECN requires two bits in the IP header for four ECN codepoints. This is bit 6 an
       Figure 1: The ECN Field in IP.
 
 ```
-ECN mandates that TCP's response to a congestion notification from a Congestion Experienced (CE) packet must be the same as the reponse to a dropped packet. This is done to make ECN's deployment in existing systems easier.  
+ECN mandates that TCP's response to a congestion notification from a Congestion Experienced (CE) packet must be the same as the response to a dropped packet. This is done to make ECN's deployment in existing systems easier.  
 
 ### TCP changes
 ECN requires two bits in the TCP header which it borrows bits 8 and 9 from the Reserved field of the TCP header.  
@@ -42,12 +42,35 @@ In the TCP header, ECN uses the ECN-Echo (ECE) flag (Bit 9) for negotiating ECN-
       Figure 2: The new definition of bytes 13 and 14 of the TCP
                 Header.
 ```
-
-A standard ECN flow would be something like this:
+### How does ECN work?
+A typical sequence of events for an ECN enabled host would be something like this:
 1. Host A, Host B and the router between them are all ECN capable devices. HOST A and B already have established a TCP connection (we'll get to that later).
-2. Host A, sets the ECT(0) codepoint in the IP header of the packets it needs to transmit. 
-3. The router detects impeding congestion and also notices that the ECT codepoint is set in the packet that it would drop otherwise. Instead of dropping it, it chooses to keep the packet and set the CE (Congestion Experiences) codepoint in the IP header and forwards the packet.
+2. Host A sets the ECT(0) codepoint in the IP header of the packets it needs to transmit. 
+3. The router detects impending congestion and also notices that the ECT codepoint is set in the packet that it would drop otherwise. Instead of dropping it, it chooses to keep the packet and set the CE (Congestion Experiences) codepoint in the IP header and forwards the packet.
 4. Host B (Receiver) receives the packet with the CE codepoint set in the IP header. Then, to notify Host A that congestion has happened, it sets the ECN-Echo (ECE) flag in the TCP ACK that it sends to Host A (Sender).
-5. Host A (sender) receives the ACK with the ECE bit set and reacts to the congestion as if a packet has been dropped (as this RFC mandates it do).
-6. Host A after taking appropriate action, sets the CWR flag in the TCP header of the next packet it sends to Host B. This is to acknowledge its receipt of and reaction to the ECE flag.
+5. Host A (sender) receives the ACK with the ECE bit set and reacts to the congestion as if a packet has been dropped (as this RFC mandates it does).
+6. Host A, after taking appropriate action, sets the CWR flag in the TCP header of the next packet it sends to Host B. This is to acknowledge its receipt of and reaction to the ECE flag.
 
+> Now, a question arises. Why can't the router send a notification directly to Host A, instead of going indirectly through B?  
+> This is because of the routing asymmetry on the Internet. A packet sent to B via one route need not imply that the ACK from B will be sent to A via the same route. This means that the router would then need to keep track of which MAC and IP the address had come from, which would make ECN very expensive for large networks. 
+
+### TCP initialisation with ECN
+To use ECN, both hosts must first exchange information about their willingness to use ECN. To do so, RFC 3168 makes the following changes to the SYN and SYN-ACK packets:
+```
+   We call a SYN packet with the ECE and CWR flags set an 
+   "ECN-setup SYN packet",and we call a SYN packet with at least one 
+   of the ECE and CWR flags not set a "non-ECN-setup SYN packet".  
+   Similarly, we call a SYN-ACK packet with only the ECE
+   flag set but the CWR flag not set an "ECN-setup SYN-ACK packet", and
+   we call a SYN-ACK packet with any other configuration of the ECE and
+   CWR flags a "non-ECN-setup SYN-ACK packet".
+```
+The initialisation works like this:
+1. Host A sends an ECN-setup SYN packet. Setting both the ECE and the CWR bits for a SYN packet indicates that the sending TCP is ECN-Capable (and not as an indication of congestion).
+2. Host B replies with an ECN-setup SYN-ACK packet, where the ECE flag is set but not the CWR flag. This serves as an indication that host B is also ECN-capavle. If not, Host B would respend with a standard non-ECN-setup SYN-ACK packet.
+Only after this initialisation can any of the hosts set the ECT codepoint on any of their data packets. 
+A receiver will respond to incoming data packets that have the CE codepoint set in the IP header by setting ECE in outgoing TCP Acknowledgement (ACK) packets. And a sender will respond to incoming packets that have ECE set by reducing the congestion window and setting CWR when appropriate. 
+If a host sets the ECT codepoint then it MUST correctlt set/clear the CWR TCP bit on all subsequent packets in the connection. Furthermore, the hosts are NOT ALLOWED to set the ECT codepoints in IP during initialisation.
+> Why not set ECT for the SYN and SYN-ACK packets as well?  
+> 1. This gives more information to a malicious intermediate router. It can use this information to reinforce a flooding attack by setting the ECE bits in it's packets.  
+> 2. There is no assurance that the other end or any of the intermediaries are ECN-enabled. So expecting a ECN response is futile. 
