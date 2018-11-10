@@ -163,6 +163,47 @@ Apart from the above discussed functions, `inet_ecn.h` defines multiple function
 ---
 
 ## [tcp.h](https://github.com/gurupunskill/linux-ecn-plus-wait/blob/master/include/net/tcp.h)
+
+```cpp
+struct tcphdr {
+	__be16	source;
+	__be16	dest;
+	__be32	seq;
+	__be32	ack_seq;
+#if defined(__LITTLE_ENDIAN_BITFIELD)
+	__u16	res1:4,
+		doff:4,
+		fin:1,
+		syn:1,
+		rst:1,
+		psh:1,
+		ack:1,
+		urg:1,
+		ece:1,
+		cwr:1;
+#elif defined(__BIG_ENDIAN_BITFIELD)
+	__u16	doff:4,
+		res1:4,
+		cwr:1,
+		ece:1,
+		urg:1,
+		ack:1,
+		psh:1,
+		rst:1,
+		syn:1,
+		fin:1;
+#else
+#error	"Adjust your <asm/byteorder.h> defines"
+#endif	
+	__be16	window;
+	__sum16	check;
+	__be16	urg_ptr;
+};
+```
+The TCP header in all its glory. The bits in question are `ece` and `cwr`.
+
+---
+
 `tcp.h` is a header file that has basic definitions for the TCP module.  
 ```cpp
 #define	TCP_ECN_OK		1
@@ -177,6 +218,8 @@ The `tcp_sock->ecn_flags` byte is an "ECN status byte". This byte is particularl
 * The second macro is used to show that CWR has been set, i.e, the ECE bit has been acknowledged.
 * The third macro is used to tell TCP that the sender has sent a CWR, reduced cwnd and as a result might have low cwnd values, thus wanting a faster ACK.
 * The final macro is used to tell TCP that the packet is a retransmitted packet, i.e, it was seen.  
+
+---
 
 ```cpp
 #define TCPHDR_ECE 0x40
@@ -207,6 +250,8 @@ enum tcp_ca_event {
 ```
 This function defines various events that can occur during congestion control. These vents are passed to the above function.  
 
+---
+
 ```cpp
 /* Requires ECN/ECT set on all packets */
 #define TCP_CONG_NEEDS_ECN	0x2
@@ -220,7 +265,7 @@ static inline bool tcp_ca_needs_ecn(const struct sock *sk)
 ```
 This macro is used to set ECT fields for packets by using the '&' operator.
 It is used in:
-* Line 1079 of tcp.h, where the socket has ECN capapbility and hence needs ECT to be set (shown above).
+* Line 1079 of tcp.h, where the socket has ECN capability and hence needs ECT to be set (shown above).
 * Line 170 of tcp_cong.c to assign the congestion control.  
 
 ---
@@ -257,7 +302,82 @@ static void tcp_ecn_withdraw_cwr(struct tcp_sock *tp)
 
 `tcp_ecn_queue_cwr` adds the `TCP_ECN_QUEUE_CWR` to the tcp socket's `ecn_flags`. This indicates to the control engine that the next packet sent via this socket must have the CWR bit set in the tcp header.  
 
-`tcp_ecn_accept_cwr` switches off the `TCP_ECN_DEMAND_CWR` flag. This indicates that to the control engine that the most recent `sk_buff` in the `rtx_queue` has the cwr flag set and the receiver should no longer demand a cwr. 
+`tcp_ecn_accept_cwr` switches off the `TCP_ECN_DEMAND_CWR` flag. This indicates that to the control engine that the most recent `sk_buff` in the `rtx_queue` has the cwr flag set and the receiver should no longer demand a cwr.  
+
+`tcp_ecn_withdraw_cwr` just does the first part of the previous function, without changing the ACK now flag or checking the `sk_buff` for an actual `cwr`. 
+
+---
+
+```cpp
+static void __tcp_ecn_check_ce(struct sock *sk, const struct sk_buff *skb)
+{
+	struct tcp_sock *tp = tcp_sk(sk);
+
+	switch (TCP_SKB_CB(skb)->ip_dsfield & INET_ECN_MASK) {
+	case INET_ECN_NOT_ECT:
+		/* Funny extension: if ECT is not set on a segment,
+		 * and we already seen ECT on a previous segment,
+		 * it is probably a retransmit.
+		 */
+		if (tp->ecn_flags & TCP_ECN_SEEN)
+			tcp_enter_quickack_mode(sk, 2);
+		break;
+	case INET_ECN_CE:
+		if (tcp_ca_needs_ecn(sk))
+			tcp_ca_event(sk, CA_EVENT_ECN_IS_CE);
+
+		if (!(tp->ecn_flags & TCP_ECN_DEMAND_CWR)) {
+			/* Better not delay acks, sender can have a very low cwnd */
+			tcp_enter_quickack_mode(sk, 2);
+			tp->ecn_flags |= TCP_ECN_DEMAND_CWR;
+		}
+		tp->ecn_flags |= TCP_ECN_SEEN;
+		break;
+	default:
+		if (tcp_ca_needs_ecn(sk))
+			tcp_ca_event(sk, CA_EVENT_ECN_NO_CE);
+		tp->ecn_flags |= TCP_ECN_SEEN;
+		break;
+	}
+}
+
+static void tcp_ecn_check_ce(struct sock *sk, const struct sk_buff *skb)
+{
+	if (tcp_sk(sk)->ecn_flags & TCP_ECN_OK)
+		__tcp_ecn_check_ce(sk, skb);
+}
+```
+
+The `__tcp_ecn_check_ce` checks whether the `sk_buff` in question has the CE flags set in its IP Header TOS. This function uses the `enum` that was defined back in `inet_ecn.h`. The first `INET_ECN_NOT_ECT` case considers whether the packet was a retransmit. `RFC 3168 Section 6.1.5` concretely states the reason why retransmitted packets should not have the ECT bits set.
+
+The `INET_ECN_CE` case takes the actions that need to be taken if congestion was ecperienced. The `tcp_ca_event()`, that was defined in `tcp.h` is called. This registers that a congestion window event needs to occur. It then sets the `ecn_flags` to `TCP_ECN_SEEN` and ensures that `DEMAND_CWR` is activated. 
+
+The last case is the default one where CE is not set. So it sets the state to NO_CE and ecn_flags to TCP_ECN_SEEN.
+
+---
+
+```cpp
+static void tcp_ecn_rcv_synack(struct tcp_sock *tp, const struct tcphdr *th)
+{
+	if ((tp->ecn_flags & TCP_ECN_OK) && (!th->ece || th->cwr))
+		tp->ecn_flags &= ~TCP_ECN_OK;
+}
+
+static void tcp_ecn_rcv_syn(struct tcp_sock *tp, const struct tcphdr *th)
+{
+	if ((tp->ecn_flags & TCP_ECN_OK) && (!th->ece || !th->cwr))
+		tp->ecn_flags &= ~TCP_ECN_OK;
+}
+
+static bool tcp_ecn_rcv_ecn_echo(const struct tcp_sock *tp, const struct tcphdr *th)
+{
+	if (th->ece && !th->syn && (tp->ecn_flags & TCP_ECN_OK))
+		return true;
+	return false;
+}
+```
+
+The above three functions takes care of the `ecn_flag` changes that need to be made in case a ECN enabled syn, synack or a normal ECE packet is received. The functions ensure that this is an ECN enabled socket before modifications.
 
 ---
 
@@ -284,6 +404,8 @@ This function helps set the correct ECN state for a SYN-ACK packet. Some points 
 * The CWR flag is set to 0.
 * If the host does not support ECN then set the ECE flag as 0, this signifies a `non-setup ECN SYN-ACK`.
 * Otherwise set it ECT codepoint in IP header as 10.  
+
+---
 
 ```cpp
 /* Packet ECN state for a SYN.  */
@@ -315,6 +437,8 @@ This function is called during tcp connection initialization, as sending a SYN p
 * The `use_ecn` variable checks whether it is ECN compatible and then sets it to 1.
 * If `use_ecn` is 1, then the ECE and CWR flags are set to one thus creating a ECN-setup SYN packet, after which the ECT codepoint is set to 10.
 
+---
+
 ```cpp
 static void tcp_ecn_clear_syn(struct sock *sk, struct sk_buff *skb)
 {
@@ -328,6 +452,8 @@ static void tcp_ecn_clear_syn(struct sock *sk, struct sk_buff *skb)
 
 This code is to take care of the middle boc issue also reffered to as `ECN fallback` mechanism where the ECE and CWR falgs are set to 0 making the ECN SYN packet a normal SYN packet now.
 
+---
+
 ```cpp
 tcp_ecn_make_synack(const struct request_sock *req, struct tcphdr *th)
 {
@@ -336,6 +462,8 @@ tcp_ecn_make_synack(const struct request_sock *req, struct tcphdr *th)
 }
 ```
 This function is used in the main `tcp_make_synack` function. This function is used  to set ECE flag in the header to 1 if the host is ECN capable which is seen by the ecn_ok flag.
+
+---
 
 ```cpp
 /* Set up ECN state for a packet on a ESTABLISHED socket that is about to
@@ -372,5 +500,3 @@ This function sets up the ECN state for a packet that is about to be sent.
 
 
 ---
-
-
