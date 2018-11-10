@@ -16,6 +16,6 @@ Weekly updates of progress would be posted here. Every weekly update would hold 
 ### November 4th - November 11th, 2018
  * Completed ECN understanding - [A guide to ECN](https://github.com/gurupunskill/linux-ecn-plus-wait/wiki/Week-3&4-%7C-A-guide-to-Explicit-Congestion-Notification-(ECN)-%7C-RFC-3168)
  * Linux Implementation of ECN - [here](https://github.com/gurupunskill/linux-ecn-plus-wait/wiki/Week-4-%7C-ECN-Implementation-in-Linux)
- * Understanding ECN+. RFC 5562
+ * Understanding ECN+, ECN+/Wait. Power of ECN and RFC 5562 - [here](https://github.com/gurupunskill/linux-ecn-plus-wait/wiki/Week-4-%7C-Guru-%7C-ECN--and-ECN---Wait-%7C-The-Power-of-ECN-and-RFC-5562)
  * ECN+ Implementation [TODO]
  * Compilation and Testing [TODO]
