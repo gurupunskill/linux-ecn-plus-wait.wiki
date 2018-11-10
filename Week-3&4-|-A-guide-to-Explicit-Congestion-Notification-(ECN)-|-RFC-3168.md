@@ -106,3 +106,28 @@ A receiver will respond to incoming data packets that have the CE codepoint set 
    codepoint on retransmitted data packets, and that the TCP data
    receiver SHOULD ignore the CE codepoint on out-of-window packets.
 ```
+## Advantages
+RFC 5562 summarizes the advantages really well.
+```
+The use of ECN allows TCP to react to
+   congestion while avoiding unnecessary retransmission timeouts.  Thus,
+   using ECN has several benefits:
+
+   1) For short transfers, a TCP connection's congestion window may be
+      small.  For example, if the current window contains only one
+      packet, and that packet is dropped, TCP will have to wait for a
+      retransmission timeout to recover, reducing its overall
+      throughput.  Similarly, if the current window contains only a few
+      packets and one of those packets is dropped, there might not be
+      enough duplicate acknowledgements for a fast retransmission, and
+      the sender of the data packet might have to wait for a delay of
+      several round-trip times (RTT) using Limited Transmit [RFC3042].
+      With the use of ECN, short flows are less likely to have packets
+      dropped, sometimes avoiding unnecessary delays or costly
+      retransmission timeouts.
+
+   2) While longer flows may not see substantially improved throughput
+      with the use of ECN, they may experience lower loss.  This may
+      benefit TCP applications that are latency- and loss-sensitive,
+      because of the avoidance of retransmissions.
+```
