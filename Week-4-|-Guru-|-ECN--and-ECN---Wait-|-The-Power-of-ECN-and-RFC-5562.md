@@ -15,11 +15,11 @@ On the other hand Using ECT for SYN/ACK packets on the other hand is extremely b
 ## The Specifics
 
 ### ECN+
-__ECN+ mandates that Host A on receipt of a ECN Enabled SYN/ACK immediately send an ACK (Or a Piggybacked Data ACK) despite the state if the ECN/CE bit.__ Basically, even if the IP fields had the CE codepoint set, Host A shouldn't react but rather immediately send a packet.
+__ECN+ mandates that Host A on receipt of a ECN Enabled SYN/ACK immediately send an ACK (Or a Piggybacked Data ACK) despite the state of the ECN/CE bit.__ Basically, even if the IP fields had the CE codepoint set, Host A shouldn't react but rather immediately send a packet.
 
 ``` The fundamental reason is that the existence of a congestion notification is not a valid indication that the flow should not be “admitted” into the system; that is only a necessity when packet losses are used to convey the network state.```
 
-> There are three reasons why the above behavior will not cause a congestion  collapse. 
+> There are three reasons why the above behavior will not cause a congestio collapse. 
 > 1. If the network is indeed congested, the first data packet will re-experience congestion at the router, which will set the ECN/CE bit in the first TCP DATA packet. This will force Host B to set the ECN-Echo bit in the corresponding TCP ACK packet, which will further cause Host A to initially wait for a timeout of 3 seconds before re-sending the packet, and even longer if the congestion persists. Thus, the exponential backoff mechanism, which is necessary to protect network stability, is still in place. 
 > 2. AQM algorithms are able to control extremely large flow aggregates. 
 > 3. Even in an extremely heavily congested scenario caused by short-lived flows, the above approach only improves the performance without causing any stability side effects.
