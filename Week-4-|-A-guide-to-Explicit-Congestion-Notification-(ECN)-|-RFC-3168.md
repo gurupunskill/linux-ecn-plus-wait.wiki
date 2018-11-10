@@ -54,23 +54,53 @@ A typical sequence of events for an ECN enabled host would be something like thi
 > Now, a question arises. Why can't the router send a notification directly to Host A, instead of going indirectly through B?  
 > This is because of the routing asymmetry on the Internet. A packet sent to B via one route need not imply that the ACK from B will be sent to A via the same route. This means that the router would then need to keep track of which MAC and IP the address had come from, which would make ECN very expensive for large networks. 
 
-### TCP initialisation with ECN
+### TCP initialization with ECN
 To use ECN, both hosts must first exchange information about their willingness to use ECN. To do so, RFC 3168 makes the following changes to the SYN and SYN-ACK packets:
 ```
    We call a SYN packet with the ECE and CWR flags set an 
-   "ECN-setup SYN packet",and we call a SYN packet with at least one 
+   "ECN-setup SYN packet", and we call a SYN packet with at least one 
    of the ECE and CWR flags not set a "non-ECN-setup SYN packet".  
    Similarly, we call a SYN-ACK packet with only the ECE
    flag set but the CWR flag not set an "ECN-setup SYN-ACK packet", and
    we call a SYN-ACK packet with any other configuration of the ECE and
    CWR flags a "non-ECN-setup SYN-ACK packet".
 ```
-The initialisation works like this:
+The initialization works like this:
 1. Host A sends an ECN-setup SYN packet. Setting both the ECE and the CWR bits for a SYN packet indicates that the sending TCP is ECN-Capable (and not as an indication of congestion).
-2. Host B replies with an ECN-setup SYN-ACK packet, where the ECE flag is set but not the CWR flag. This serves as an indication that host B is also ECN-capavle. If not, Host B would respend with a standard non-ECN-setup SYN-ACK packet.
-Only after this initialisation can any of the hosts set the ECT codepoint on any of their data packets. 
-A receiver will respond to incoming data packets that have the CE codepoint set in the IP header by setting ECE in outgoing TCP Acknowledgement (ACK) packets. And a sender will respond to incoming packets that have ECE set by reducing the congestion window and setting CWR when appropriate. 
-If a host sets the ECT codepoint then it MUST correctlt set/clear the CWR TCP bit on all subsequent packets in the connection. Furthermore, the hosts are NOT ALLOWED to set the ECT codepoints in IP during initialisation.
+2. Host B replies with an ECN-setup SYN-ACK packet, where the ECE flag is set but not the CWR flag. This serves as an indication that host B is also ECN-capable. If not, Host B would respond with a standard non-ECN-setup SYN-ACK packet.
+Only after this initialization can any of the hosts set the ECT codepoint on any of their data packets. 
+A receiver will respond to incoming data packets that have the CE codepoint set in the IP header by setting ECE in outgoing TCP Acknowledgement (ACK) packets. And a sender will respond to incoming packets that have ECE set by reducing the congestion window and setting CWR when appropriate.  
+
+### Some inobvious specifics
+ * If a host sets the ECT codepoint then it MUST correctly set/clear the CWR TCP bit on all subsequent packets in the connection. 
+ * The hosts are NOT ALLOWED to set the ECT codepoints in IP during initialisation. 
+ * The RFC also mandates that the hosts not react to the ECE flag more than once per window of data. ie. TCP should reduce the congestion window only once per RTT.
+ * Hosts MUST NOT set ECT codepoints in the IP header for retransmitted packets. Hosts must also ignore the ECN TCP fields of the incoming data packets that are outside the receiver's current window. 
 > Why not set ECT for the SYN and SYN-ACK packets as well?  
-> 1. This gives more information to a malicious intermediate router. It can use this information to reinforce a flooding attack by setting the ECE bits in it's packets.  
-> 2. There is no assurance that the other end or any of the intermediaries are ECN-enabled. So expecting a ECN response is futile. 
+> 1. This gives more information to a malicious intermediate router. It can use this information to reinforce a flooding attack by setting the ECE bits in its packets.  
+> 2. There is no assurance that the other end or any of the intermediaries are ECN-enabled. So expecting a ECN response is futile.  
+>  
+> Why should retransmitted packet not have the ECT bit enabled?
+> 1. If the TCP sender were to set an ECT codepoint on a retransmitted packet, then if an unnecessarily-retransmitted packet was later dropped in the network, the end nodes would never receive the indication of congestion from the router setting the CE codepoint. Thus, setting an ECT codepoint on retransmitted data packets is not consistent with the robust delivery of the congestion indication even for packets that are later dropped in the network.  
+> 2. In addition, an attacker capable of spoofing the IP source address of the TCP sender could send data packets with arbitrary sequence numbers, with the CE codepoint set in the IP header.  On receiving this spoofed data packet, the TCP data receiver would determine that the data does not lie in the current receive window, and return a duplicate acknowledgement.  
+> So, denying the retransmitted packets ECN protection is okay since in an ECN-enabled environment the congestions would be mild and packets would bet rarely dropped due to congestion in the first place, and so instances of retransmitted packets should very rarely arise. If packets are being retransmitted, then ECN couldn't prevent those packet losses either way, making it no better than a standard blacbox TCP.
+
+```
+   On receiving an out-of-window packet, the TCP data
+   receiver has to decide whether or not to treat the CE codepoint in
+   the packet header as a valid indication of congestion, and therefore
+   whether to return ECN-Echo indications to the TCP data sender.  If
+   the TCP data receiver ignored the CE codepoint in an out-of-window
+   packet, then the TCP data sender would not receive this possibly-
+   legitimate indication of congestion from the network, resulting in a
+   violation of end-to-end congestion control.  On the other hand, if
+   the TCP data receiver honors the CE indication in the out-of-window
+   packet, and reports the indication of congestion to the TCP data
+   sender, then the malicious node that created the spoofed, out-of-
+   window packet has successfully "attacked" the TCP connection by
+   forcing the data sender to unnecessarily reduce (halve) its
+   congestion window.  To prevent such a denial-of-service attack, we
+   specify that a legitimate TCP data sender MUST NOT set an ECT
+   codepoint on retransmitted data packets, and that the TCP data
+   receiver SHOULD ignore the CE codepoint on out-of-window packets.
+```
