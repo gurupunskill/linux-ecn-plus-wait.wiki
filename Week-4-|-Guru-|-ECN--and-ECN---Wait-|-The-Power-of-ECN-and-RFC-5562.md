@@ -7,7 +7,7 @@ ECT should **not** be set for SYN packets.
 
 So, the SYN packet transmission remains unchanged from `RFC 3168`. So to initialize the connection, Host A would transmit an ECN-setup SYN packet to Host B.
 
-On the other hand using ECT for SYN/ACK packets on the other hand is extremely beneficial with almost no disadvantages.
+On the other hand, using ECT for SYN/ACK packets is extremely beneficial with almost no disadvantages.
 1. When the receiver gets a SYN packet with ECE set in the TCP header, it _knows_ that the sender is ECN capable. So, there's nothing stopping the receiver from immediately applying ECN and setting the ECT bit to the SYN/ACK Packet.
 2. There aren't any security flaws. Provoking a "SYN/ACK Flood" to deny service to other parties would be inefficient because third parties would immediately drop these packets since they know that they didn't generate a SYN packet. 
 3. There are tremendous benefits to performance. 
@@ -15,16 +15,16 @@ On the other hand using ECT for SYN/ACK packets on the other hand is extremely b
 ## The Specifics
 
 ### ECN+
-__ECN+ mandates that Host A on receipt of a ECN Enabled SYN/ACK immediately send an ACK (Or a Piggybacked Data ACK) despite the state of the ECN/CE bit.__ Basically, even if the IP fields had the CE codepoint set, Host A shouldn't react but rather immediately send a packet.
+__ECN+ mandates that Host A on receipt of an ECN Enabled SYN/ACK immediately send an ACK (Or a Piggybacked Data ACK) despite the state of the ECN/CE bit.__ Basically, even if the IP fields had the CE codepoint set, Host A shouldn't react but rather immediately send a packet.
 
 ``` The fundamental reason is that the existence of a congestion notification is not a valid indication that the flow should not be “admitted” into the system; that is only a necessity when packet losses are used to convey the network state.```
 
-> There are three reasons why the above behavior will not cause a congestio collapse. 
+> There are three reasons why the above behavior will not cause a congestion collapse. 
 > 1. If the network is indeed congested, the first data packet will re-experience congestion at the router, which will set the ECN/CE bit in the first TCP DATA packet. This will force Host B to set the ECN-Echo bit in the corresponding TCP ACK packet, which will further cause Host A to initially wait for a timeout of 3 seconds before re-sending the packet, and even longer if the congestion persists. Thus, the exponential backoff mechanism, which is necessary to protect network stability, is still in place. 
 > 2. AQM algorithms are able to control extremely large flow aggregates. 
 > 3. Even in an extremely heavily congested scenario caused by short-lived flows, the above approach only improves the performance without causing any stability side effects.
 
-> TCP Hosts are only allowed to send data after the connection is in the `ESTABLISHED` state. This is after the receiver processes the receipts of the ACK in the final step of the three way handshake. Are we allowed to send data along with an ACK since technically the data would be sent before the TCP connection has reached the _ESTABLISHED_ State?
+> TCP Hosts are only allowed to send data after the connection is in the `ESTABLISHED` state. This is after the receiver processes the receipts of the ACK in the final step of the three-way handshake. Are we allowed to send data along with an ACK since technically the data would be sent before the TCP connection has reached the _ESTABLISHED_ State?
 > 
 > Yes. It's okay to send the data as long as the receiver buffers the data and only processes the data after it has processed the ACK. This is allowed from RFC 793.
 
@@ -60,5 +60,5 @@ This reaction is similar to what `RFC 3168` recommends we do when the congestion
             Figure 1: SYN exchange with the SYN/ACK packet dropped
 ```
 
-If the SYN/ACK packet is dropped in the network, Host B waits for three seconds for the retransmission timer to expire. If the SYN/ACK packet with the ECT codepoint is dropeed then the responder should resend the SYN/ACK packet without the ECT codepoint set. 
+If the SYN/ACK packet is dropped in the network, Host B waits for three seconds for the retransmission timer to expire. If the SYN/ACK packet with the ECT codepoint is dropped then the responder should resend the SYN/ACK packet without the ECT codepoint set. 
 
