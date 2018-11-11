@@ -5,9 +5,9 @@ ECT should **not** be set for SYN packets.
 1. There are no guarantees that the other endpoint is ECN capable, or that it would be able to understand and react if the ECN/CE bits were set by a congested router. 
 2. The ECT field in TCP SYN packets may be misused by malicious clients to improve the well-known TCP SYN attack, where the goal is to congest the web server’s listen queue by sending a large number of TCP SYN packets. By setting the ECT bit in TCP SYN packet’s headers, a malicious client would be able to easily inject a large number of TCP SYN packets through a potentially congested ECN enabled router. 
 
-So, the SYN packet transmission remains unchanged from `RFC 3168`. So to initialise the connection, Host A would transmit an ECN-setup SYN packet to Host B.
+So, the SYN packet transmission remains unchanged from `RFC 3168`. So to initialize the connection, Host A would transmit an ECN-setup SYN packet to Host B.
 
-On the other hand Using ECT for SYN/ACK packets on the other hand is extremely beneficial with almost no disadvantages.
+On the other hand using ECT for SYN/ACK packets on the other hand is extremely beneficial with almost no disadvantages.
 1. When the receiver gets a SYN packet with ECE set in the TCP header, it _knows_ that the sender is ECN capable. So, there's nothing stopping the receiver from immediately applying ECN and setting the ECT bit to the SYN/ACK Packet.
 2. There aren't any security flaws. Provoking a "SYN/ACK Flood" to deny service to other parties would be inefficient because third parties would immediately drop these packets since they know that they didn't generate a SYN packet. 
 3. There are tremendous benefits to performance. 
