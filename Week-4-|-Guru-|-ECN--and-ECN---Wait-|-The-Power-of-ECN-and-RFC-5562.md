@@ -32,33 +32,3 @@ __ECN+ mandates that Host A on receipt of an ECN Enabled SYN/ACK immediately sen
 
 Unlike a _vanilla_ ECN+ implementation where Host A responds as soon as it receives a SYN/ACK (irrespective of the ECT bits in the SYN/ACK packet's IP), RFC 5562 suggests restarting the retransmission timer and waiting for 3 seconds before sending an ACK or a piggybacked Data ACK.  
 This reaction is similar to what `RFC 3168` recommends we do when the congestion window is reduced all the way to 1 and CE is still set on an incoming data packet => restart the transmission timer and send the data packet on timeout.  
-
-#### SYN/ACK Packets Dropped in the Network
-
-```
-      ---------------------------------------------------------------
-         TCP Node A             Router                  TCP Node B
-         (initiator)                                   (responder)
-         ----------             ------                  ----------
-
-         ECN-setup SYN packet --->
-                                          ECN-setup SYN packet --->
-
-                               <--- ECN-setup SYN/ACK, possibly ECT
-                                                 3-second timer set
-                             SYN/ACK dropped               .
-                                                           .
-                                                           .
-                                             3-second timer expires
-                                    <--- ECN-setup SYN/ACK, not ECT
-         <--- ECN-setup SYN/ACK
-         Data/ACK --->
-                                                      Data/ACK --->
-                                   <--- Data (one to four segments)
-      ---------------------------------------------------------------
-
-            Figure 1: SYN exchange with the SYN/ACK packet dropped
-```
-
-If the SYN/ACK packet is dropped in the network, Host B waits for three seconds for the retransmission timer to expire. If the SYN/ACK packet with the ECT codepoint is dropped then the responder should resend the SYN/ACK packet without the ECT codepoint set. 
-
